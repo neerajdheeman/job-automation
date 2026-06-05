@@ -1,0 +1,41 @@
+# ============================================================
+# Daily Job Scraper - GitHub Actions Workflow
+# ============================================================
+# Yeh workflow har din 8:00 AM IST (2:30 AM UTC) pe chalega
+# Manual trigger bhi kar sakte ho GitHub Actions tab se
+# ============================================================
+
+name: Daily Job Scraper
+
+on:
+  schedule:
+    # 2:30 AM UTC = 8:00 AM IST (subah subah jobs check karo)
+    - cron: '30 2 * * *'
+  workflow_dispatch: # Manual trigger bhi allow karo (testing ke liye)
+
+jobs:
+  scrape-jobs:
+    runs-on: ubuntu-latest
+    
+    steps:
+      # Step 1: Code checkout karo
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      # Step 2: Python setup karo
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      
+      # Step 3: Dependencies install karo
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      
+      # Step 4: Job scraper chalao
+      # APPS_SCRIPT_URL aur RAPIDAPI_KEY dono GitHub Secrets se aayenge
+      - name: Run job scraper
+        env:
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+        run: python main.py

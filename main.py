@@ -117,9 +117,21 @@ def main() -> None:
     all_jobs = [matcher.calculate_match(job) for job in all_jobs]
     
     # ============================================================
-    # Step 5: Match score ke hisaab se sort karo (highest first)
+    # Step 5: Posting date (latest first) aur match score ke hisaab se sort karo
     # ============================================================
-    all_jobs.sort(key=lambda j: j.match_score, reverse=True)
+    from datetime import datetime
+    
+    def get_sort_key(job):
+        dt = datetime.min
+        if job.posted_date:
+            try:
+                dt = datetime.strptime(job.posted_date, '%d-%b-%Y')
+            except ValueError:
+                pass
+        # Primary sort: Latest date first, Secondary sort: Highest match score first
+        return (dt, job.match_score)
+        
+    all_jobs.sort(key=get_sort_key, reverse=True)
     
     # 70% se kam score wali jobs filter karo (quality threshold)
     quality_jobs: list[Job] = [j for j in all_jobs if j.match_score >= 70]

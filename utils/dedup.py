@@ -69,3 +69,59 @@ def filter_expired(jobs: list[Job]) -> list[Job]:
         logger.info(f"⏰ Filtering: {expired_count} expired jobs removed")
     
     return active_jobs
+
+
+def filter_by_experience(jobs: list[Job], max_exp: int = 3) -> list[Job]:
+    """
+    Zyada experience wali jobs filter karo
+    (Filter out jobs requiring more experience than user has)
+    
+    Example: max_exp=3 means only keep jobs where minimum required exp <= 3 years
+    - "0-2 years" ✅ (min=0, <= 3)
+    - "1-3 years" ✅ (min=1, <= 3)
+    - "2-5 years" ✅ (min=2, <= 3, user can apply)
+    - "4-6 years" ❌ (min=4, > 3)
+    - "5+ years"  ❌ (min=5, > 3)
+    - "Not Specified" ✅ (keep, might be relevant)
+    
+    Args:
+        jobs: List of Job objects
+        max_exp: Maximum experience years user has (default 3)
+    
+    Returns:
+        List of filtered Job objects
+    """
+    import re
+    
+    filtered: list[Job] = []
+    removed: int = 0
+    
+    for job in jobs:
+        exp_text = job.experience.lower().strip()
+        
+        # "Not Specified" ya empty — keep karo (might be relevant)
+        if not exp_text or exp_text in ('not specified', 'not mentioned', ''):
+            filtered.append(job)
+            continue
+        
+        # Numbers extract karo experience string se
+        numbers = re.findall(r'(\d+)', exp_text)
+        
+        if not numbers:
+            # Koi number nahi mila — keep karo
+            filtered.append(job)
+            continue
+        
+        # Minimum required experience check karo
+        min_required = int(numbers[0])  # Pehla number = minimum exp
+        
+        if min_required <= max_exp:
+            filtered.append(job)
+        else:
+            removed += 1
+            logger.debug(f"Exp filter: Removed '{job.title}' (requires {job.experience})")
+    
+    if removed > 0:
+        logger.info(f"📋 Experience filter: {removed} jobs removed (required > {max_exp} years)")
+    
+    return filtered

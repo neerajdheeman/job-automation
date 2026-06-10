@@ -91,12 +91,16 @@ def main() -> None:
         return
     
     # ============================================================
-    # Step 2: Expired jobs filter karo
+    # Step 2: Expired jobs aur Zyada Experience filter karo
     # ============================================================
-    from utils.dedup import filter_expired, deduplicate_jobs
+    from utils.dedup import filter_expired, deduplicate_jobs, filter_by_experience
+    from config import EXPERIENCE_YEARS
     
     all_jobs = filter_expired(all_jobs)
     logger.info(f'📊 After removing expired: {len(all_jobs)}')
+    
+    all_jobs = filter_by_experience(all_jobs, EXPERIENCE_YEARS)
+    logger.info(f'📊 After experience filter (max {EXPERIENCE_YEARS} yrs): {len(all_jobs)}')
     
     # ============================================================
     # Step 3: Duplicate jobs hatao
@@ -117,9 +121,9 @@ def main() -> None:
     # ============================================================
     all_jobs.sort(key=lambda j: j.match_score, reverse=True)
     
-    # 20% se kam score wali jobs filter karo (quality threshold)
-    quality_jobs: list[Job] = [j for j in all_jobs if j.match_score >= 20]
-    logger.info(f'📊 Quality matches (>=20%): {len(quality_jobs)}')
+    # 70% se kam score wali jobs filter karo (quality threshold)
+    quality_jobs: list[Job] = [j for j in all_jobs if j.match_score >= 70]
+    logger.info(f'📊 Quality matches (>=70%): {len(quality_jobs)}')
     
     if not quality_jobs:
         logger.info('😔 No matching jobs found today. Better luck tomorrow!')

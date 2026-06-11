@@ -119,8 +119,7 @@ def main() -> None:
     # ============================================================
     # Step 5: Posting date (latest first) aur match score ke hisaab se sort karo
     # ============================================================
-    from datetime import datetime
-    
+    # datetime already imported at top of file
     def get_sort_key(job):
         dt = datetime.min
         if job.posted_date:

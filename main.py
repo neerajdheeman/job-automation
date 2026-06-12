@@ -132,9 +132,9 @@ def main() -> None:
         
     all_jobs.sort(key=get_sort_key, reverse=True)
     
-    # 70% se kam score wali jobs filter karo (quality threshold)
-    quality_jobs: list[Job] = [j for j in all_jobs if j.match_score >= 70]
-    logger.info(f'📊 Quality matches (>=70%): {len(quality_jobs)}')
+    # 45% se kam score wali jobs filter karo (quality threshold)
+    quality_jobs: list[Job] = [j for j in all_jobs if j.match_score >= 45]
+    logger.info(f'📊 Quality matches (>=45%): {len(quality_jobs)}')
     
     if not quality_jobs:
         logger.info('😔 No matching jobs found today. Better luck tomorrow!')
